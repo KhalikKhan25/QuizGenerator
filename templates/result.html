@@ -3,60 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Performance Summary</title>
+    <title>{% if has_result %}{{ topic }} - {% endif %}Performance Summary</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f9f9f9;
-}
+            min-height: 100vh;
+            margin: 0;
+            padding: clamp(12px, 3vw, 24px);
+            background: #f4f7fb;
+            color: #283342;
+            font-family: Arial, sans-serif;
+        }
 
-header {
-    background-color: #4CAF50;
-    color: white;
-    padding: 10px;
-    text-align: center;
-}
+        header,
+        main {
+            width: 100%;
+            max-width: 860px;
+            margin: 0 auto 16px;
+        }
 
-main {
-    padding: 20px;
-    max-width: 800px;
-    margin: auto;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
-}
+        header {
+            padding: 14px 18px;
+            border-radius: 8px;
+            background: #4caf50;
+            color: white;
+            text-align: center;
+        }
 
-h1, h2 {
-    color: #333;
-}
+        h1,
+        h2,
+        h3,
+        p,
+        li {
+            overflow-wrap: anywhere;
+        }
 
-p {
-    color: #555;
-    line-height: 1.6;
-}
+        header h1 {
+            margin: 0;
+            color: white;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+        }
 
-ul {
-    list-style-type: disc;
-    margin: 10px 0;
-    padding-left: 20px;
-}
+        main {
+            padding: clamp(16px, 4vw, 28px);
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
 
-button {
-    margin: 10px 5px;
-    padding: 10px 15px;
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
+        h2,
+        h3 {
+            color: #283342;
+        }
 
-button:hover {
-    background-color: #45a049;
-}
+        p {
+            line-height: 1.6;
+        }
 
+        .quiz-score {
+            margin: 16px 0;
+            padding: 14px;
+            border-radius: 6px;
+            background: #eef8ef;
+            color: #216b2a;
+            font-size: clamp(1.15rem, 3vw, 1.5rem);
+            font-weight: bold;
+        }
+
+        .review-question {
+            margin: 20px 0;
+            padding: clamp(12px, 3vw, 20px);
+            border: 1px solid #dce3eb;
+            border-radius: 8px;
+        }
+
+        .review-options {
+            display: grid;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .review-options li {
+            padding: 8px 10px;
+            border-radius: 5px;
+            background: #f4f6f8;
+            line-height: 1.5;
+        }
+
+        .review-options .correct-option {
+            background: #e8f6eb;
+            color: #216b2a;
+        }
+
+        .review-options .incorrect-option {
+            background: #fff0f0;
+            color: #a42b2b;
+        }
+
+        .review-status {
+            font-weight: bold;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .result-actions a {
+            display: inline-flex;
+            flex: 1 1 180px;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 6px;
+            background: #4caf50;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .result-actions a:hover {
+            background: #3d9141;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            main {
+                padding: 16px;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
@@ -64,45 +154,56 @@ button:hover {
         <h1>Performance Summary</h1>
     </header>
     <main>
+        {% if has_result %}
         <section id="summary">
             <h2>Quiz Overview</h2>
             <p><strong>Topic:</strong> {{ topic }}</p>
             <p><strong>Total Questions:</strong> {{ total_questions }}</p>
-            {% if correct_answers is defined %}
             <p><strong>Correct Answers:</strong> {{ correct_answers }} / {{ total_questions }}</p>
-            {% endif %}
+            <p class="quiz-score">Score: {{ correct_answers }} / {{ total_questions }}</p>
         </section>
 
         <section id="recommendations">
             <h2>Recommendations</h2>
-            <p>Based on your performance, consider reviewing the following topics:</p>
             <ul>
-                <li>{{ recommendation_1 }}</li>
-                <li>{{ recommendation_2 }}</li>
-                <li>{{ recommendation_3 }}</li>
+                {% for recommendation in recommendations %}
+                <li>{{ recommendation }}</li>
+                {% endfor %}
             </ul>
-        </section>
-
-        <section id="actions">
-            <h2>Next Steps</h2>
-            <button onclick="window.location.href='/download?pdf_path=quiz.pdf'">Download Quiz as PDF</button>
-            <button onclick="window.location.href='/quiz'">Retake Quiz</button>
-            <button onclick="window.location.href='/'">Generate New Quiz</button>
         </section>
 
         <section id="quiz-review">
             <h2>Quiz Questions</h2>
-            <div>
-                <p><strong>Question 1:</strong> {{ question_1 }}</p>
-                <ul>
-                    <li>a) {{ option_a }}</li>
-                    <li>b) {{ option_b }}</li>
-                    <li>c) {{ option_c }}</li>
-                    <li>d) {{ option_d }}</li>
+            {% for item in results %}
+            <article class="review-question">
+                <h3>Question {{ loop.index }}: {{ item.question }}</h3>
+                <p class="review-status">{% if item.is_correct %}Your answer is correct.{% else %}Your answer is incorrect.{% endif %}</p>
+                <ul class="review-options">
+                    {% for option_key, option_text in item.options.items() %}
+                    <li class="{% if option_key == item.answer %}correct-option{% elif option_key == item.selected_answer %}incorrect-option{% endif %}">
+                        <strong>{{ option_key|upper }})</strong> {{ option_text }}
+                        {% if option_key == item.answer %}<strong> - Correct answer</strong>{% elif option_key == item.selected_answer %}<strong> - Your answer</strong>{% endif %}
+                    </li>
+                    {% endfor %}
                 </ul>
-            </div>
-            <!-- Repeat for all questions -->
+                <p><strong>Explanation:</strong> {{ item.explanation }}</p>
+            </article>
+            {% endfor %}
         </section>
+
+        <nav class="result-actions" aria-label="Quiz actions">
+            <a href="{{ url_for('take_quiz', quiz_id=quiz_id) }}">Retake Quiz</a>
+            <a href="{{ url_for('index') }}">Generate New Quiz</a>
+        </nav>
+        {% else %}
+        <section class="empty-state">
+            <h2>No quiz result yet</h2>
+            <p>Complete a quiz to see your score, answers, and explanations here.</p>
+            <nav class="result-actions" aria-label="Quiz actions">
+                <a href="{{ url_for('index') }}">Create a Quiz</a>
+            </nav>
+        </section>
+        {% endif %}
     </main>
 </body>
 </html>

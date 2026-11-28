@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ quiz.title }} - Take Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>{{ quiz.title }}</h1>
+        <p>{{ quiz.description }}</p>
+        <p>Select one answer for every question, then submit to see your score and explanations.</p>
+
+        {% if error_message %}
+        <div class="alert-danger quiz-error">{{ error_message }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('result') }}">
+            <input type="hidden" name="quiz_id" value="{{ quiz_id }}">
+            {% for question in questions %}
+            <section class="quiz-question">
+                <h2>{{ loop.index }}. {{ question.question }}</h2>
+                <div class="quiz-options">
+                    {% for option_key, option_text in question.options.items() %}
+                    <label class="quiz-option">
+                        <input
+                            type="radio"
+                            name="question_{{ question.index }}"
+                            value="{{ option_key }}"
+                            required
+                            {% if selected_answers.get('question_' ~ question.index) == option_key %}checked{% endif %}
+                        >
+                        <span><strong>{{ option_key|upper }})</strong> {{ option_text }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+            <button type="submit">Submit Quiz</button>
+        </form>
+    </main>
+</body>
+</html>

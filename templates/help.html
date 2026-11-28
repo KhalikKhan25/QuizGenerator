@@ -6,11 +6,15 @@
     <title>Help - Quiz Generator</title>
     <style>
         /* General Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body, html {
             margin: 0;
             padding: 0;
-            height: 100%;
-font-family: 'Roboto', sans-serif;
+            min-height: 100%;
+            font-family: 'Roboto', sans-serif;
         }
 
         /* Body Styling */
@@ -22,22 +26,24 @@ font-family: 'Roboto', sans-serif;
             align-items: center;
             justify-content: flex-start;
             text-align: center;
-            padding: 2em;
+            min-height: 100vh;
+            padding: clamp(12px, 4vw, 32px);
+            overflow-x: hidden;
         }
 
         /* Header */
         header {
-            font-size: 2.5em;
+            font-size: clamp(1.3rem, 4vw, 2.5rem);
             color: #f1f1f1;
             background: rgba(0, 0, 0, 0.6);
-            padding: 1.2em;
+            padding: clamp(12px, 3vw, 24px);
             width: 100%;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
             margin-bottom: 1em;
         }
 
         header marquee {
-            font-size: 1.6em;
+            font-size: clamp(1rem, 4vw, 1.6em);
             font-weight: bold;
             color: #ff8c00;
         }
@@ -45,7 +51,7 @@ font-family: 'Roboto', sans-serif;
         /* Help Section */
         .help-section {
             background: rgba(0, 0, 0, 0.6);
-            padding: 2em;
+            padding: clamp(16px, 4vw, 32px);
             border-radius: 10px;
             max-width: 800px;
             width: 100%;
@@ -65,14 +71,15 @@ font-family: 'Roboto', sans-serif;
 
         .help-section ul li {
             margin-bottom: 1em;
-            font-size: 1.2em;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            line-height: 1.5;
         }
 
         /* Back Button */
         .back-button {
             margin-top: 2em;
             padding: 12px 20px;
-            font-size: 1.2em;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
             font-weight: bold;
             color: white;
             background: #394e5e;
@@ -85,6 +92,21 @@ font-family: 'Roboto', sans-serif;
             background: #28a745;
             transform: scale(1.05);
             color: white;
+        }
+
+        @media (max-width: 600px) {
+            .help-section {
+                padding: 16px;
+            }
+
+            .help-section ul {
+                padding-left: 18px;
+            }
+
+            .back-button {
+                align-self: stretch;
+                text-align: center;
+            }
         }
     </style>
 </head>

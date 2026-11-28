@@ -1,14 +1,65 @@
-from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
+from flask import Flask, abort, render_template, request, jsonify, send_file, redirect, url_for
 import requests
 import PyPDF2
 import io
+import json
 import os
+import random
+import sqlite3
+import time
+import uuid
+from contextlib import closing
+from dotenv import load_dotenv
 from fpdf import FPDF
 
+load_dotenv()
 app = Flask(__name__)
 
-api_key = os.getenv("GEMINI_API_KEY")
-gemini_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent"
+api_key = os.getenv("GROQ_API_KEY")
+groq_url = "https://api.groq.com/openai/v1/chat/completions"
+groq_model = "openai/gpt-oss-20b"
+database_path = os.path.join(app.instance_path, "quizzes.db")
+
+quiz_response_format = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "generated_quiz",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string"},
+                "description": {"type": "string"},
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "question": {"type": "string"},
+                            "options": {
+                                "type": "object",
+                                "properties": {
+                                    "a": {"type": "string"},
+                                    "b": {"type": "string"},
+                                    "c": {"type": "string"},
+                                    "d": {"type": "string"},
+                                },
+                                "required": ["a", "b", "c", "d"],
+                                "additionalProperties": False,
+                            },
+                            "answer": {"type": "string", "enum": ["a", "b", "c", "d"]},
+                            "explanation": {"type": "string"},
+                        },
+                        "required": ["question", "options", "answer", "explanation"],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": ["title", "description", "questions"],
+            "additionalProperties": False,
+        },
+    },
+}
 
 # Ensure the instance path directory exists
 instance_dir = os.path.join(app.instance_path, "downloads")
@@ -16,36 +67,189 @@ if not os.path.exists(instance_dir):
     os.makedirs(instance_dir)
 
 
-# Function to generate quiz using Gemini API
+def initialize_database():
+    with closing(sqlite3.connect(database_path)) as connection:
+        with connection:
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS quizzes (
+                    id TEXT PRIMARY KEY,
+                    quiz_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+
+
+initialize_database()
+
+
+def validate_quiz(quiz, num_questions):
+    if not isinstance(quiz, dict):
+        return "Error: Groq returned quiz data in an invalid format."
+
+    title = quiz.get("title")
+    description = quiz.get("description")
+    questions = quiz.get("questions")
+    if not isinstance(title, str) or not title.strip():
+        return "Error: The generated quiz is missing its title."
+    if not isinstance(description, str) or not description.strip():
+        return "Error: The generated quiz is missing its description."
+    if not isinstance(questions, list) or len(questions) != num_questions:
+        return f"Error: Groq did not return exactly {num_questions} questions. Please try again."
+
+    validated_questions = []
+    option_keys = {"a", "b", "c", "d"}
+    for question in questions:
+        if not isinstance(question, dict):
+            return "Error: Groq returned a malformed question. Please try again."
+
+        question_text = question.get("question")
+        options = question.get("options")
+        answer = question.get("answer")
+        explanation = question.get("explanation")
+        if not isinstance(question_text, str) or not question_text.strip():
+            return "Error: A generated question is empty. Please try again."
+        if not isinstance(options, dict) or set(options) != option_keys:
+            return "Error: A generated question does not have four options. Please try again."
+        if any(not isinstance(options[key], str) or not options[key].strip() for key in option_keys):
+            return "Error: A generated question has an empty option. Please try again."
+        if len({options[key].strip().casefold() for key in option_keys}) != 4:
+            return "Error: A generated question has duplicate options. Please try again."
+        if not isinstance(answer, str) or answer not in option_keys:
+            return "Error: A generated question has an invalid answer. Please try again."
+        if not isinstance(explanation, str) or not explanation.strip():
+            return "Error: A generated question is missing its explanation. Please try again."
+
+        validated_questions.append({
+            "question": question_text.strip(),
+            "options": {key: options[key].strip() for key in ("a", "b", "c", "d")},
+            "answer": answer,
+            "explanation": explanation.strip(),
+        })
+
+    return {
+        "title": title.strip(),
+        "description": description.strip(),
+        "questions": validated_questions,
+    }
+
+
+def store_quiz(quiz):
+    quiz_id = uuid.uuid4().hex
+    with closing(sqlite3.connect(database_path)) as connection:
+        with connection:
+            connection.execute(
+                "INSERT INTO quizzes (id, quiz_json) VALUES (?, ?)",
+                (quiz_id, json.dumps(quiz, ensure_ascii=False)),
+            )
+    return quiz_id
+
+
+def load_quiz(quiz_id):
+    with closing(sqlite3.connect(database_path)) as connection:
+        row = connection.execute(
+            "SELECT quiz_json FROM quizzes WHERE id = ?",
+            (quiz_id,),
+        ).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def quiz_questions_for_attempt(quiz):
+    return [
+        {
+            "index": index,
+            "question": question["question"],
+            "options": question["options"],
+        }
+        for index, question in enumerate(quiz["questions"])
+    ]
+
+
+def format_quiz(quiz):
+    lines = [f"Topic: {quiz['title']}", quiz["description"], ""]
+    for number, question in enumerate(quiz["questions"], start=1):
+        lines.append(f"Question {number}: {question['question']}")
+        for key in ("a", "b", "c", "d"):
+            lines.append(f"{key}) {question['options'][key]}")
+        lines.append(f"Answer: {question['answer']}")
+        lines.append(f"Explanation: {question['explanation']}")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def generate_quiz(prompt, num_questions):
-    headers = {"Content-Type": "application/json"}
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
     prompt_text = f"""
-    Generate {num_questions} multiple-choice questions based on the following content:
+    Create exactly {num_questions} clear, specific multiple-choice questions about the
+    topic or source material below. For a broad topic, use well-established relevant
+    facts. For supplied source material, ground questions and correct answers in it.
+    Every question must be independently answerable, have four distinct and plausible
+    options, exactly one correct answer, and a concise explanation of why it is correct.
+    Avoid generic questions and placeholder options.
+
+    Topic or source material:
     {prompt}
-    Show the title of the topic and a statement that Quiz are generated on topic.
-    Each question should have four options labeled a), b), c), and d). Only one option should be correct.
-
-    Format each question as follows:
-
-    Question X: <Question Text>
-                a) <Option A>
-                b) <Option B>
-                c) <Option C>
-                d) <Option D>
-                Answer:<correct option Letter>
     """
-    data = {"contents": [{"parts": [{"text": prompt_text}]}]}
+    data = {
+        "model": groq_model,
+        "messages": [{"role": "user", "content": prompt_text}],
+        "response_format": quiz_response_format,
+    }
+
+    if not api_key:
+        return "Error: GROQ_API_KEY is not configured. Add it to your .env file to generate a quiz."
+
+    for attempt in range(3):
+        try:
+            response = requests.post(groq_url, headers=headers, json=data, timeout=60)
+            response.raise_for_status()
+            break
+        except requests.exceptions.HTTPError as error:
+            status = error.response.status_code if error.response is not None else "unknown"
+            if status in (429, 498, 500, 502, 503) and attempt < 2:
+                time.sleep((2 ** attempt) + random.uniform(0, 0.5))
+                continue
+            if status == 401:
+                return "Error: Groq rejected the API key (HTTP 401). Check GROQ_API_KEY in your .env file."
+            if status == 403:
+                return "Error: Groq denied access (HTTP 403). Check your account and model permissions."
+            if status == 404:
+                return "Error: Groq could not find the configured model (HTTP 404). Check the model ID in app.py."
+            if status == 429:
+                return "Error: Groq rate limit exceeded (HTTP 429) after retries. Wait, then try again."
+            if status == 498:
+                return "Error: Groq is at capacity (HTTP 498). Try again later."
+            if status in (500, 502, 503):
+                return f"Error: Groq is temporarily unavailable (HTTP {status}) after retries. Try again shortly."
+            return f"Error: Groq returned HTTP {status}. Check the API request and model configuration."
+        except requests.exceptions.Timeout:
+            return "Error: The request to Groq timed out. Try again."
+        except requests.exceptions.ConnectionError:
+            return "Error: Could not connect to Groq. Check your network connection."
+        except requests.exceptions.RequestException as error:
+            return f"Error: Groq request failed ({type(error).__name__})."
 
     try:
-        response = requests.post(gemini_url, headers=headers, json=data, params={"key": api_key}, timeout=60)
-        response.raise_for_status()
         result = response.json()
+    except ValueError:
+        return "Error: Groq returned an invalid response."
 
-        if 'candidates' in result and result['candidates']:
-            return result['candidates'][0].get('content', {}).get('parts', [{}])[0].get('text', "").strip()
-        return "Error: No content returned from Gemini API."
-    except requests.exceptions.RequestException as e:
-        return f"Error during API request: {str(e)}"
+    choices = result.get("choices", []) if isinstance(result, dict) else []
+    if choices and isinstance(choices[0], dict):
+        message = choices[0].get("message", {})
+        text = message.get("content", "").strip() if isinstance(message, dict) else ""
+        if text:
+            try:
+                quiz = json.loads(text)
+            except json.JSONDecodeError:
+                return "Error: Groq returned quiz content that was not valid JSON."
+            return validate_quiz(quiz, num_questions)
+
+    return "Error: Groq returned no quiz content. Please try again."
 
 
 # Function to extract text from PDF
@@ -106,19 +310,70 @@ def home():
 def index():
     return render_template("index.html")  # Redirect to the quiz page
 
-@app.route('/result', methods=['GET'])
+@app.route("/result", methods=["GET", "POST"])
 def result():
+    if request.method == "GET":
+        return render_template("result.html", has_result=False)
+
+    quiz_id = request.form.get("quiz_id", "")
+    quiz = load_quiz(quiz_id)
+    if quiz is None:
+        abort(404)
+
+    questions = quiz_questions_for_attempt(quiz)
+    selected_answers = {
+        f"question_{index}": request.form.get(f"question_{index}", "")
+        for index in range(len(questions))
+    }
+    if any(
+        selected_answers[f"question_{index}"] not in question["options"]
+        for index, question in enumerate(questions)
+    ):
+        return render_template(
+            "take_quiz.html",
+            quiz=quiz,
+            quiz_id=quiz_id,
+            questions=questions,
+            selected_answers=selected_answers,
+            error_message="Please answer every question before submitting.",
+        ), 400
+
+    results = []
+    score = 0
+    for index, question in enumerate(quiz["questions"]):
+        selected = selected_answers[f"question_{index}"]
+        correct = selected == question["answer"]
+        score += int(correct)
+        results.append({
+            **question,
+            "selected_answer": selected,
+            "is_correct": correct,
+        })
+
+    total = len(results)
+    if score == total:
+        recommendations = [
+            "Excellent work—you answered every question correctly.",
+            "Try another quiz to keep practicing.",
+        ]
+    else:
+        recommendations = ["Review the explanations for the questions you missed."]
+        recommendations.extend(
+            f"Question {index}: {item['question']}"
+            for index, item in enumerate(results, start=1)
+            if not item["is_correct"]
+        )
+
     return render_template(
-        'result.html',
-        topic="Python Programming Basics",
-        total_questions=10,
-        correct_answers=7,  # Optional, if scores are tracked
-        recommendation_1="Review data types and variables",
-        recommendation_2="Practice loops and conditions",
-        recommendation_3="Understand basic Python syntax"
+        "result.html",
+        has_result=True,
+        topic=quiz["title"],
+        total_questions=total,
+        correct_answers=score,
+        recommendations=recommendations,
+        results=results,
+        quiz_id=quiz_id,
     )
-
-
 
 @app.route("/help", methods=["GET"])
 def help_page():
@@ -137,6 +392,8 @@ def generate_quiz_route():
         num_questions = int(num_questions)
     except ValueError:
         num_questions = 5
+    if not 1 <= num_questions <= 20:
+        return jsonify({"error": "Choose between 1 and 20 questions."}), 400
 
     if topic:
         input_text = f"Generate questions on the topic: {topic}"
@@ -148,10 +405,30 @@ def generate_quiz_route():
         return jsonify({"error": "Provide text, topic, or upload a PDF."})
 
     generated_quiz = generate_quiz(input_text, num_questions)
-    if generated_quiz.startswith("Error:"):
+    if isinstance(generated_quiz, str):
         return jsonify({"error": generated_quiz})
 
-    return jsonify({"quiz": generated_quiz})
+    quiz_id = store_quiz(generated_quiz)
+    return jsonify({
+        "quiz": format_quiz(generated_quiz),
+        "quiz_url": url_for("take_quiz", quiz_id=quiz_id),
+    })
+
+
+@app.route("/quiz/<quiz_id>", methods=["GET"])
+def take_quiz(quiz_id):
+    quiz = load_quiz(quiz_id)
+    if quiz is None:
+        abort(404)
+
+    questions = quiz_questions_for_attempt(quiz)
+    return render_template(
+        "take_quiz.html",
+        quiz=quiz,
+        quiz_id=quiz_id,
+        questions=questions,
+        selected_answers={},
+    )
 
 
 @app.route("/download", methods=["GET"])

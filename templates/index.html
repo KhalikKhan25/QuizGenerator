@@ -23,7 +23,7 @@
             <input type="file" name="file" accept="application/pdf">
             
             <label for="num_questions">Number of questions:</label>
-            <input type="number" name="num_questions" value="5" min="1" required>
+            <input type="number" name="num_questions" value="5" min="1" max="20" required>
             
             <button type="submit">Generate Quiz</button>
         </form>
@@ -33,6 +33,14 @@
             <h2>Generated Quiz</h2>
             <ol id="quiz-list"></ol>
             <button id="download-quiz">Download Quiz as PDF</button>
+            <div id="quiz-link-section" class="quiz-link-section">
+                <h3>Take or share this quiz</h3>
+                <p><a id="attempt-quiz" target="_blank" rel="noopener noreferrer">Open the quiz test</a></p>
+                <label for="quiz-url">Shareable quiz link:</label>
+                <input type="url" id="quiz-url" readonly>
+                <button type="button" id="copy-quiz-link">Copy Quiz Link</button>
+                <p id="quiz-link-message" aria-live="polite"></p>
+            </div>
         </div>
     </div>
 

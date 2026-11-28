@@ -5,31 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Start Quiz - Quiz Generator</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
             background-color: #f0f8ff;
+            overflow-x: hidden;
         }
 
         header {
             background-color: #4CAF50;
             color: white;
             text-align: center;
-            padding: 1em 0;
+            padding: clamp(12px, 3vw, 20px);
         }
 
         nav {
             display: flex;
             justify-content: center;
             background-color: #333;
+            flex-wrap: wrap;
         }
 
         nav a {
             color: white;
-            padding: 14px 20px;
+            padding: 14px clamp(12px, 3vw, 20px);
             text-decoration: none;
             text-align: center;
+            flex: 0 1 auto;
         }
 
         nav a:hover {
@@ -37,12 +44,14 @@
         }
 
         main {
-            padding: 2em;
+            width: min(100%, 1000px);
+            margin: 0 auto;
+            padding: clamp(16px, 4vw, 32px);
             text-align: center;
         }
 
         h2 {
-            font-size: 2.5em;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
             margin-bottom: 1em;
         }
 
@@ -53,10 +62,27 @@
             padding: 10px 20px;
             font-size: 16px;
             cursor: pointer;
+            max-width: 100%;
         }
 
         button:hover {
             background-color: #45a049;
+        }
+
+        @media (max-width: 600px) {
+            nav a {
+                flex: 1 1 40%;
+                padding: 12px 8px;
+            }
+
+            main {
+                padding: 16px 12px;
+            }
+
+            main button {
+                width: 100%;
+                margin: 8px 0;
+            }
         }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">

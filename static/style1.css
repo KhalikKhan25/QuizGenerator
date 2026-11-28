@@ -1,3 +1,7 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 textarea, input[type="text"], input[type="file"], input[type="number"] {
     width: 100%;
     padding: 10px;
@@ -5,15 +9,20 @@ textarea, input[type="text"], input[type="file"], input[type="number"] {
     border: 1px solid #ccc;
     border-radius: 5px;
     background: #fff;
+    min-width: 0;
 }
 
+html {
+    min-width: 320px;
+}
 
 body {
     font-family: 'Arial', sans-serif;
     background-color: black; /* Change background to black */
-    padding: 20px;
+    padding: clamp(12px, 3vw, 24px);
     margin: 0;
     color: #fff; /* Change text color to white for contrast */
+    overflow-x: hidden;
 }
 
 /* Sparkling Background Animation */
@@ -24,6 +33,7 @@ body {
 }
 
 .container {
+    width: 100%;
     max-width: 800px;
     margin: auto;
     background: rgba(255, 255, 255, 0.1); /* Add transparency to container */
@@ -35,15 +45,19 @@ body {
 
 h1 {
     font-weight: 700;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
     color: #1e90ff; /* Change heading color to blue */
     text-align: center;
     margin-bottom: 20px;
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    overflow-wrap: anywhere;
 }
 
 /* Form Styling */
 textarea {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 5px;
@@ -79,6 +93,7 @@ button {
     cursor: pointer;
     font-size: 1.1rem;
     width: 100%;
+    min-height: 44px;
     transition: background-color 0.3s, transform 0.2s; /* Added transform transition */
 }
 
@@ -101,7 +116,7 @@ button:hover {
 #quiz-section {
     display: none;
     margin-top: 20px;
-    max-height: 400px; /* Limit the height of the quiz section */
+    max-height: min(65vh, 550px);
     overflow-y: auto; /* Enable vertical scrolling */
     border: 1px solid #1e90ff; /* Optional: add a border for better visibility */
     padding: 10px;
@@ -111,6 +126,7 @@ button:hover {
 #quiz-list {
     list-style-type: none;
     padding: 0;
+    overflow-wrap: anywhere;
 }
 
 .question {
@@ -143,5 +159,119 @@ button:hover {
 #download-quiz:hover {
     background-color: #218838; /* Darker green on hover */
     transform: scale(1.05); /* Slightly grow button on hover */
+}
+
+.quiz-link-section {
+    display: none;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #1e90ff;
+}
+
+.quiz-link-section a,
+.quiz-action-link {
+    color: #7dbbff;
+}
+
+.quiz-question,
+.review-question {
+    margin: 20px 0;
+    padding: 15px;
+    border: 1px solid rgba(30, 144, 255, 0.5);
+    border-radius: 6px;
+}
+
+.quiz-error {
+    display: block;
+}
+
+.quiz-options,
+.review-options {
+    display: grid;
+    gap: 10px;
+    padding-left: 0;
+    list-style: none;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.quiz-option input {
+    width: auto;
+    margin: 4px 0 0;
+}
+
+.correct-option {
+    color: #75e09a;
+}
+
+.incorrect-option {
+    color: #ff8b8b;
+}
+
+.quiz-score {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+.quiz-action-link {
+    display: inline-block;
+    margin: 10px 12px 0 0;
+}
+
+h2,
+h3,
+p,
+label,
+li {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 16px;
+    }
+
+    #quiz-section {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .quiz-question,
+    .review-question {
+        margin: 14px 0;
+        padding: 12px;
+    }
+
+    .quiz-options,
+    .review-options {
+        gap: 12px;
+    }
+
+    .quiz-option {
+        line-height: 1.45;
+    }
+
+    .quiz-link-section input {
+        font-size: 0.9rem;
+    }
+
+    .quiz-action-link {
+        margin-right: 8px;
+    }
+}
+
+@media (hover: none) {
+    button:hover {
+        transform: none;
+    }
 }
 

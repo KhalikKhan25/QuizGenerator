@@ -6,12 +6,15 @@
     <title>Quiz Generator - Chalkboard Theme</title>
     <style>
         /* General Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body, html {
             margin: 0;
             padding: 0;
-            height: 100%;
-font-family: 'Roboto', sans-serif;
-
+            min-height: 100%;
+            font-family: 'Roboto', sans-serif;
         }
 
         /* Body Styling */
@@ -23,53 +26,55 @@ font-family: 'Roboto', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            height: 100vh;
+            justify-content: flex-start;
+            min-height: 100vh;
             text-align: center;
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
         }
 
         /* Background Quotes */
         .background-quotes {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: -1;
-            font-size: 2em;
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            align-content: start;
+            gap: 8px;
+            overflow: hidden;
+            font-size: clamp(0.9rem, 2vw, 1.5rem);
             color: rgba(255, 255, 255, 0.2);
-            white-space: nowrap;
-            animation: moveQuotes 40s linear infinite;
-            line-height: 2em;
-            padding: 20px;
-        }
-
-        /* Animating the Quotes */
-        @keyframes moveQuotes {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
+            line-height: 1.5;
+            padding: clamp(12px, 3vw, 20px);
+            pointer-events: none;
         }
 
         .background-quotes span {
-            display: inline-block;
-            margin-right: 3em;
-            padding: 1em;
+            display: block;
+            padding: clamp(8px, 2vw, 16px);
+        }
+
+        header,
+        nav,
+        main,
+        footer {
+            position: relative;
+            z-index: 1;
         }
 
         /* Header */
         header {
-            font-size: 2.5em;
+            width: 100%;
+            font-size: clamp(1.3rem, 4vw, 2.5rem);
             color: #f1f1f1;
             background: rgba(0, 0, 0, 0.6);
-            padding: 1.2em;
-            width: 100%;
+            padding: clamp(0.75rem, 3vw, 1.5rem);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
         }
 
         header marquee {
-            font-size: 1.6em;
+            font-size: clamp(1rem, 4vw, 1.6em);
             font-weight: bold;
             color: #ff8c00;
         }
@@ -78,16 +83,17 @@ font-family: 'Roboto', sans-serif;
         nav {
             display: flex;
             justify-content: center;
-            gap: 30px;
-            margin-top: 2em;
+            gap: clamp(8px, 2vw, 30px);
+            margin: 2em 12px 0;
             flex-wrap: wrap;
+            max-width: 100%;
         }
 
         nav a {
             color: white;
             text-decoration: none;
-            padding: 12px 20px;
-            font-size: 1.4em;
+            padding: clamp(9px, 2vw, 12px) clamp(12px, 3vw, 20px);
+            font-size: clamp(1rem, 2.5vw, 1.4em);
             font-weight: bold;
             background: rgba(0, 0, 0, 0.6);
             border-radius: 12px;
@@ -102,14 +108,14 @@ font-family: 'Roboto', sans-serif;
 
         /* Main Content */
         main {
-            margin-top: 3em;
+            width: min(100%, 900px);
+            margin: 3em auto;
+            padding: 0 16px;
             font-family: 'Great Vibes', cursive;
-
-
         }
 
         main p {
-            font-size: 1.8em;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
             font-style: italic;
             text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
             color: #d1d1d1;
@@ -120,10 +126,10 @@ font-family: 'Roboto', sans-serif;
             background-color: #28a745;
             color: white;
             border: none;
-            padding: 15px 30px;
-            font-size: 1.5em;
+            padding: clamp(12px, 3vw, 15px) clamp(18px, 5vw, 30px);
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
             cursor: pointer;
-            margin-top: 30px;
+            margin-top: 20px;
             border-radius: 10px;
             box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
             transition: all 0.3s ease;
@@ -136,32 +142,35 @@ font-family: 'Roboto', sans-serif;
 
         /* Footer */
         footer {
-            position: absolute;
-            bottom: 0;
             width: 100%;
+            margin-top: auto;
             text-align: center;
-            padding: 1.5em;
+            padding: clamp(12px, 3vw, 1.5em);
             background: rgba(0, 0, 0, 0.6);
             color: #fff;
             font-size: 1em;
         }
 
-        /* Responsive Design */
-        @media (max-width: 768px) {
+        @media (max-width: 600px) {
             header {
-                font-size: 2em;
+                font-size: 1.4rem;
             }
-            nav a {
-                font-size: 1.2em;
-                padding: 10px 18px;
-            }
-            button {
-                font-size: 1.3em;
-                padding: 12px 25px;
-            }
-            main p {
-                font-size: 1.5em;
 
+            nav {
+                margin-top: 1.25em;
+            }
+
+            nav a {
+                font-size: 0.95rem;
+                padding: 9px 12px;
+            }
+
+            main {
+                margin: 2em auto;
+            }
+
+            button {
+                width: min(100%, 360px);
             }
         }
     </style>
