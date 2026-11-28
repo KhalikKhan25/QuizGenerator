@@ -1,4 +1,4 @@
-from flask import Flask, abort, render_template, request, jsonify, send_file, redirect, url_for
+from flask import Flask, abort, render_template, request, jsonify, send_file, send_from_directory, url_for
 import requests
 import PyPDF2
 import io
@@ -8,14 +8,18 @@ import random
 import sqlite3
 import time
 import uuid
-from contextlib import closing
+from contextlib import contextmanager
 from dotenv import load_dotenv
 from fpdf import FPDF
 
 load_dotenv()
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 
 api_key = os.getenv("GROQ_API_KEY")
+database_url = os.getenv("DATABASE_URL")
+if os.getenv("VERCEL") and not database_url:
+    raise RuntimeError("DATABASE_URL is required on Vercel to persist shareable quizzes.")
+
 groq_url = "https://api.groq.com/openai/v1/chat/completions"
 groq_model = "openai/gpt-oss-20b"
 database_path = os.path.join(app.instance_path, "quizzes.db")
@@ -61,24 +65,46 @@ quiz_response_format = {
     },
 }
 
-# Ensure the instance path directory exists
+# Local SQLite and PDF storage use Flask's instance directory.
 instance_dir = os.path.join(app.instance_path, "downloads")
-if not os.path.exists(instance_dir):
-    os.makedirs(instance_dir)
+if not os.getenv("VERCEL"):
+    os.makedirs(instance_dir, exist_ok=True)
+
+
+@contextmanager
+def database_connection():
+    if database_url:
+        import psycopg
+
+        connection = psycopg.connect(database_url)
+    else:
+        connection = sqlite3.connect(database_path)
+
+    try:
+        with connection:
+            yield connection
+    finally:
+        connection.close()
+
+
+def execute_query(connection, query, parameters=()):
+    if database_url:
+        query = query.replace("?", "%s")
+    return connection.execute(query, parameters)
 
 
 def initialize_database():
-    with closing(sqlite3.connect(database_path)) as connection:
-        with connection:
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS quizzes (
-                    id TEXT PRIMARY KEY,
-                    quiz_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                )
-                """
+    with database_connection() as connection:
+        execute_query(
+            connection,
+            """
+            CREATE TABLE IF NOT EXISTS quizzes (
+                id TEXT PRIMARY KEY,
+                quiz_json TEXT NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
+            """,
+        )
 
 
 initialize_database()
@@ -137,18 +163,19 @@ def validate_quiz(quiz, num_questions):
 
 def store_quiz(quiz):
     quiz_id = uuid.uuid4().hex
-    with closing(sqlite3.connect(database_path)) as connection:
-        with connection:
-            connection.execute(
-                "INSERT INTO quizzes (id, quiz_json) VALUES (?, ?)",
-                (quiz_id, json.dumps(quiz, ensure_ascii=False)),
-            )
+    with database_connection() as connection:
+        execute_query(
+            connection,
+            "INSERT INTO quizzes (id, quiz_json) VALUES (?, ?)",
+            (quiz_id, json.dumps(quiz, ensure_ascii=False)),
+        )
     return quiz_id
 
 
 def load_quiz(quiz_id):
-    with closing(sqlite3.connect(database_path)) as connection:
-        row = connection.execute(
+    with database_connection() as connection:
+        row = execute_query(
+            connection,
             "SELECT quiz_json FROM quizzes WHERE id = ?",
             (quiz_id,),
         ).fetchone()
@@ -301,6 +328,14 @@ def generate_pdf(quiz_text):
 
 
 # Routes
+@app.route("/static/<path:filename>", endpoint="static")
+def static_asset(filename):
+    return send_from_directory(
+        os.path.join(app.root_path, "public", "static"),
+        filename,
+    )
+
+
 @app.route("/", methods=["GET"])
 def home():
     return render_template("home.html")  # Load the new homepage

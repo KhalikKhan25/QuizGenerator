@@ -10,8 +10,10 @@ import app
 class QuizFlowTests(unittest.TestCase):
     def setUp(self):
         self.original_database_path = app.database_path
+        self.original_database_url = app.database_url
         self.original_api_key = app.api_key
         self.temp_dir = tempfile.TemporaryDirectory()
+        app.database_url = None
         app.database_path = os.path.join(self.temp_dir.name, "quizzes.db")
         app.initialize_database()
         self.client = app.app.test_client()
@@ -36,8 +38,28 @@ class QuizFlowTests(unittest.TestCase):
 
     def tearDown(self):
         app.database_path = self.original_database_path
+        app.database_url = self.original_database_url
         app.api_key = self.original_api_key
         self.temp_dir.cleanup()
+
+    def test_static_assets_are_served_from_public_directory(self):
+        response = self.client.get("/static/style1.css")
+        try:
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("body", response.get_data(as_text=True))
+        finally:
+            response.close()
+
+    def test_postgres_queries_use_psycopg_placeholders(self):
+        app.database_url = "postgresql://test"
+        connection = Mock()
+
+        app.execute_query(connection, "SELECT * FROM quizzes WHERE id = ?", ("quiz-id",))
+
+        connection.execute.assert_called_once_with(
+            "SELECT * FROM quizzes WHERE id = %s",
+            ("quiz-id",),
+        )
 
     def test_share_link_hides_answers_scores_attempt_and_allows_retry(self):
         empty_result = self.client.get("/result")
