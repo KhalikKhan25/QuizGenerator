@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% if has_result %}{{ topic }} - {% endif %}Performance Summary</title>
+    <link rel="stylesheet" href="/static/navigation.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <script src="/static/theme.js" defer></script>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -150,6 +153,13 @@
     </style>
 </head>
 <body>
+    <div class="page-top">
+        <a class="page-back" href="{% if has_result %}{{ url_for('take_quiz', quiz_id=quiz_id) }}{% else %}{{ url_for('home') }}{% endif %}"
+           {% if has_result %}onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }"{% endif %}>
+            <span aria-hidden="true">&larr;</span> Back
+        </a>
+        {% include "_theme_control.html" %}
+    </div>
     <header>
         <h1>Performance Summary</h1>
     </header>

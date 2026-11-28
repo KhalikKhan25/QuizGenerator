@@ -1,0 +1,254 @@
+.theme-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #405565;
+    font: 600 0.9rem/1 Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+}
+
+.theme-control select {
+    min-height: 40px;
+    padding: 8px 30px 8px 12px;
+    border: 1px solid #d5e0e8;
+    border-radius: 9px;
+    background: #fff;
+    color: #284458;
+    font: inherit;
+    cursor: pointer;
+}
+
+.theme-control select:focus-visible {
+    outline: 3px solid #69bca8;
+    outline-offset: 2px;
+}
+
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="light"] body {
+    background-color: #f3f7fb;
+    color: #263b4c;
+}
+
+html[data-theme="light"] .container {
+    background: #fff;
+    box-shadow: 0 8px 28px rgba(27, 55, 74, 0.1);
+    animation: none;
+}
+
+html[data-theme="light"] .container h1 {
+    color: #176f63;
+    text-shadow: none;
+}
+
+html[data-theme="light"] #quiz-section {
+    border-color: #d7e2eb;
+    background: #fff;
+    color: #263b4c;
+}
+
+html[data-theme="light"] .quiz-question,
+html[data-theme="light"] .review-question {
+    border-color: #d7e2eb;
+    color: #263b4c;
+}
+
+html[data-theme="light"] .quiz-option {
+    color: #263b4c;
+}
+
+html[data-theme="light"] body > header:not(.site-header) {
+    background: #167c69;
+    color: #fff;
+}
+
+html[data-theme="light"] .help-section {
+    background: #fff;
+    color: #263b4c;
+    box-shadow: 0 8px 28px rgba(27, 55, 74, 0.1);
+}
+
+html[data-theme="light"] .help-section h2 {
+    color: #167c69;
+}
+
+html[data-theme="light"] body > header h1,
+html[data-theme="light"] body > header marquee {
+    color: #fff;
+}
+
+html[data-theme="dark"] body {
+    background: #111b26;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .container {
+    border: 1px solid #314151;
+    background: #1b2936;
+    color: #e7eef4;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    animation: none;
+}
+
+html[data-theme="dark"] .container h1 {
+    color: #87c4ff;
+    text-shadow: none;
+}
+
+html[data-theme="dark"] #quiz-section {
+    border-color: #3b5368;
+    background: #172431;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .quiz-question,
+html[data-theme="dark"] .review-question {
+    border-color: #3b5368;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .quiz-option {
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .theme-control select {
+    border-color: #46596a;
+    background: #15212c;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] body > header:not(.site-header) {
+    background: #1d2b37;
+    color: #fff;
+}
+
+html[data-theme="dark"] .help-section {
+    border: 1px solid #354654;
+    background: #1b2936;
+    color: #e7eef4;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .help-section h2 {
+    color: #8ed3c1;
+}
+
+html[data-theme="dark"] .help-section a {
+    color: #8ed3c1 !important;
+}
+
+html[data-theme="dark"] body > header h1,
+html[data-theme="dark"] body > header marquee {
+    color: #fff;
+}
+
+html[data-theme="dark"] body > main:not(.home-main),
+html[data-theme="dark"] .review-question {
+    background-color: #1b2936;
+}
+
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3 {
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .review-options li {
+    background: #253543;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .review-options .correct-option {
+    background: #1c4339;
+    color: #a6e3c9;
+}
+
+html[data-theme="dark"] .review-options .incorrect-option {
+    background: #4a2d32;
+    color: #ffc0c6;
+}
+
+html[data-theme="dark"] .quiz-score {
+    background: #1c4339;
+    color: #a6e3c9;
+}
+
+html[data-theme="dark"] .result-actions a {
+    background: #167c69;
+}
+
+html[data-theme="dark"] .result-actions a:hover {
+    background: #116956;
+}
+
+html[data-theme="dark"] .site-header .brand,
+html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .preview-heading,
+html[data-theme="dark"] .feature-card h2 {
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .site-nav a,
+html[data-theme="dark"] .hero-description,
+html[data-theme="dark"] .preview-item,
+html[data-theme="dark"] .preview-note,
+html[data-theme="dark"] .feature-card p,
+html[data-theme="dark"] .site-footer {
+    color: #b6c6d1;
+}
+
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .feature-card {
+    border-color: #314151;
+    background: #1b2936;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .quiz-preview {
+    border-color: #354b56;
+    background: linear-gradient(145deg, #1d3535, #1c2a38);
+}
+
+html[data-theme="dark"] .preview-item {
+    border-color: #354b56;
+}
+
+html[data-theme="dark"] .preview-icon,
+html[data-theme="dark"] .feature-icon {
+    background: #24483f;
+    color: #a6e3c9;
+}
+
+html[data-theme="dark"] .button-secondary {
+    border-color: #46596a;
+    background: #253543;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .theme-control {
+    color: #d1dce4;
+}
+
+html[data-theme="dark"] .page-back {
+    border-color: #46596a;
+    background: #1b2936;
+    color: #e7eef4;
+}
+
+html[data-theme="dark"] .page-back:hover {
+    background: #253543;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-back,
+    .theme-control select {
+        transition: none;
+    }
+}

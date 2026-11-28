@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Help - Quiz Generator</title>
+    <link rel="stylesheet" href="/static/navigation.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <script src="/static/theme.js" defer></script>
     <style>
         /* General Reset */
         *, *::before, *::after {
@@ -75,25 +78,6 @@
             line-height: 1.5;
         }
 
-        /* Back Button */
-        .back-button {
-            margin-top: 2em;
-            padding: 12px 20px;
-            font-size: clamp(1rem, 2.5vw, 1.2rem);
-            font-weight: bold;
-            color: white;
-            background: #394e5e;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-        }
-
-        .back-button:hover {
-            background: #28a745;
-            transform: scale(1.05);
-            color: white;
-        }
-
         @media (max-width: 600px) {
             .help-section {
                 padding: 16px;
@@ -103,14 +87,16 @@
                 padding-left: 18px;
             }
 
-            .back-button {
-                align-self: stretch;
-                text-align: center;
-            }
         }
     </style>
 </head>
 <body>
+    <div class="page-top">
+        <a class="page-back" href="{{ url_for('home') }}" onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }">
+            <span aria-hidden="true">&larr;</span> Back
+        </a>
+        {% include "_theme_control.html" %}
+    </div>
     <header>
         <marquee>
             Need Help? You're at the Right Place!
@@ -153,7 +139,5 @@
             </li>
         </ul>
     </div>
-
-    <a href="/" class="back-button">Back to Home</a>
 </body>
 </html>

@@ -5,8 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ quiz.title }} - Take Quiz</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+    <link rel="stylesheet" href="/static/navigation.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <script src="/static/theme.js" defer></script>
 </head>
 <body>
+    <div class="page-top">
+        <a class="page-back" href="{{ url_for('index') }}" onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }">
+            <span aria-hidden="true">&larr;</span> Back
+        </a>
+        {% include "_theme_control.html" %}
+    </div>
     <main class="container">
         <h1>{{ quiz.title }}</h1>
         <p>{{ quiz.description }}</p>

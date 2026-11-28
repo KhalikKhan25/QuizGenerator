@@ -43,12 +43,40 @@ class QuizFlowTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_static_assets_are_served_from_public_directory(self):
-        response = self.client.get("/static/style1.css")
-        try:
-            self.assertEqual(response.status_code, 200)
-            self.assertIn("body", response.get_data(as_text=True))
-        finally:
-            response.close()
+        for path in (
+            "/static/style1.css",
+            "/static/navigation.css",
+            "/static/home.css",
+            "/static/theme.css",
+            "/static/theme.js",
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                try:
+                    self.assertEqual(response.status_code, 200)
+                finally:
+                    response.close()
+
+    def test_home_layout_and_back_control_on_every_other_page(self):
+        home_html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('class="hero"', home_html)
+        self.assertNotIn('class="page-back"', home_html)
+        self.assertIn("data-theme-select", home_html)
+
+        for path in ("/quiz", "/help", "/result"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                page_html = response.get_data(as_text=True)
+                self.assertIn('class="page-back"', page_html)
+                self.assertIn("data-theme-select", page_html)
+
+        quiz_id = app.store_quiz(self.quiz)
+        attempt = self.client.get(f"/quiz/{quiz_id}")
+        self.assertEqual(attempt.status_code, 200)
+        attempt_html = attempt.get_data(as_text=True)
+        self.assertIn('class="page-back"', attempt_html)
+        self.assertIn("data-theme-select", attempt_html)
 
     def test_postgres_queries_use_psycopg_placeholders(self):
         app.database_url = "postgresql://test"

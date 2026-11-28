@@ -3,214 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz Generator - Chalkboard Theme</title>
-    <style>
-        /* General Reset */
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        body, html {
-            margin: 0;
-            padding: 0;
-            min-height: 100%;
-            font-family: 'Roboto', sans-serif;
-        }
-
-        /* Body Styling */
-        body {
-            color: white;
-            background: #2f3b47; /* Deep slate blue */
-            background-size: cover;
-            background-position: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            min-height: 100vh;
-            text-align: center;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        /* Background Quotes */
-        .background-quotes {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            align-content: start;
-            gap: 8px;
-            overflow: hidden;
-            font-size: clamp(0.9rem, 2vw, 1.5rem);
-            color: rgba(255, 255, 255, 0.2);
-            line-height: 1.5;
-            padding: clamp(12px, 3vw, 20px);
-            pointer-events: none;
-        }
-
-        .background-quotes span {
-            display: block;
-            padding: clamp(8px, 2vw, 16px);
-        }
-
-        header,
-        nav,
-        main,
-        footer {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Header */
-        header {
-            width: 100%;
-            font-size: clamp(1.3rem, 4vw, 2.5rem);
-            color: #f1f1f1;
-            background: rgba(0, 0, 0, 0.6);
-            padding: clamp(0.75rem, 3vw, 1.5rem);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-        }
-
-        header marquee {
-            font-size: clamp(1rem, 4vw, 1.6em);
-            font-weight: bold;
-            color: #ff8c00;
-        }
-
-        /* Navigation */
-        nav {
-            display: flex;
-            justify-content: center;
-            gap: clamp(8px, 2vw, 30px);
-            margin: 2em 12px 0;
-            flex-wrap: wrap;
-            max-width: 100%;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            padding: clamp(9px, 2vw, 12px) clamp(12px, 3vw, 20px);
-            font-size: clamp(1rem, 2.5vw, 1.4em);
-            font-weight: bold;
-            background: rgba(0, 0, 0, 0.6);
-            border-radius: 12px;
-            transition: all 0.3s ease;
-        }
-
-        nav a:hover {
-            background: #394e5e;
-            transform: scale(1.1);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        /* Main Content */
-        main {
-            width: min(100%, 900px);
-            margin: 3em auto;
-            padding: 0 16px;
-            font-family: 'Great Vibes', cursive;
-        }
-
-        main p {
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
-            font-style: italic;
-            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
-            color: #d1d1d1;
-        }
-
-        /* Buttons */
-        button {
-            background-color: #28a745;
-            color: white;
-            border: none;
-            padding: clamp(12px, 3vw, 15px) clamp(18px, 5vw, 30px);
-            font-size: clamp(1.1rem, 3vw, 1.5rem);
-            cursor: pointer;
-            margin-top: 20px;
-            border-radius: 10px;
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        button:hover {
-            background-color: #218838;
-            transform: scale(1.05);
-        }
-
-        /* Footer */
-        footer {
-            width: 100%;
-            margin-top: auto;
-            text-align: center;
-            padding: clamp(12px, 3vw, 1.5em);
-            background: rgba(0, 0, 0, 0.6);
-            color: #fff;
-            font-size: 1em;
-        }
-
-        @media (max-width: 600px) {
-            header {
-                font-size: 1.4rem;
-            }
-
-            nav {
-                margin-top: 1.25em;
-            }
-
-            nav a {
-                font-size: 0.95rem;
-                padding: 9px 12px;
-            }
-
-            main {
-                margin: 2em auto;
-            }
-
-            button {
-                width: min(100%, 360px);
-            }
-        }
-    </style>
+    <meta name="description" content="Create, share, and take interactive quizzes with Quiz Generator.">
+    <title>Quiz Generator</title>
+    <link rel="stylesheet" href="/static/home.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <script src="/static/theme.js" defer></script>
 </head>
 <body>
-    <div class="background-quotes">
-        <span>"The best way to predict the future is to create it." - Abraham Lincoln</span>
-        <span>"Believe in yourself and all that you are." - Christian D. Larson</span>
-        <span>"Your limitation—it’s only your imagination." - Unknown</span>
-        <span>"Push yourself, because no one else is going to do it for you." - Unknown</span>
-        <span>"Success is what happens after you have survived all your mistakes." - Unknown</span>
-        <span>"Dream it. Wish it. Do it." - Unknown</span>
-        <span>"The key to success is to focus on goals, not obstacles." - Unknown</span>
-    </div>
-
-    <header>
-        <marquee>
-            Welcome to the Quiz Generator
-        </marquee>
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="Quiz Generator home">
+            <span class="brand-mark" aria-hidden="true">Q</span>
+            <span>Quiz Generator</span>
+        </a>
+        <div class="header-actions">
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="{{ url_for('index') }}">Generate Quiz</a>
+                <a href="{{ url_for('result') }}">Results</a>
+                <a href="{{ url_for('help_page') }}">Help</a>
+            </nav>
+            {% include "_theme_control.html" %}
+        </div>
     </header>
 
+    <main class="home-main">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">LEARN · PRACTICE · IMPROVE</p>
+                <h1>Turn what you study into a quiz you can take.</h1>
+                <p class="hero-description">
+                    Create clear multiple-choice quizzes from a topic, your notes, or a PDF.
+                    Take a quiz, share it, and review your answers with explanations.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="{{ url_for('index') }}">Create a quiz</a>
+                    <a class="button button-secondary" href="{{ url_for('help_page') }}">How it works</a>
+                </div>
+            </div>
 
-    <nav>
-    <a href="/">Home</a>
-    <a href="/quiz">Generate Quiz</a>
-    <a href="/result">Results</a> <!-- Ensure the link to /result is correct -->
-    <a href="/help">Help</a> <!-- Ensure the link to /help is correct -->
-</nav>
+            <div class="quiz-preview" aria-label="Quiz Generator features">
+                <div class="preview-heading">
+                    <span class="preview-icon" aria-hidden="true">✓</span>
+                    <span>Make practice count</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-number">01</span>
+                    <span>Generate questions from your material</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-number">02</span>
+                    <span>Answer online or download a PDF</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-number">03</span>
+                    <span>See your score and explanations</span>
+                </div>
+                <p class="preview-note">Your next study session starts here.</p>
+            </div>
+        </section>
 
-
-
-    <main>
-        <p>Create and download quizzes in just a few clicks!</p>
-        <button onclick="location.href='/quiz'">Start Quiz</button>
-
-
+        <section class="features" aria-label="Quiz Generator features">
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">✦</span>
+                <h2>Start with your material</h2>
+                <p>Use a topic, paste your notes, or upload a PDF to build a quiz.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">↗</span>
+                <h2>Practice and share</h2>
+                <p>Take your quiz online or send a shareable link to someone else.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">◎</span>
+                <h2>Learn from your results</h2>
+                <p>Check your score, correct answers, and explanations after submitting.</p>
+            </article>
+        </section>
     </main>
 
-    <footer>
-        © 2024 Quiz Generator. All rights reserved.
+    <footer class="site-footer">
+        <p>&copy; 2026 Quiz Generator</p>
     </footer>
 </body>
 </html>
