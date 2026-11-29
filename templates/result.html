@@ -137,6 +137,40 @@
             background: #3d9141;
         }
 
+        .result-actions form {
+            display: flex;
+            flex: 1 1 180px;
+            margin: 0;
+        }
+
+        .result-actions button {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #167c69;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .result-actions button:hover {
+            background: #116956;
+        }
+
+        .explanation {
+            margin: 14px 0 0;
+            padding: 12px 14px;
+            border-left: 4px solid #167c69;
+            border-radius: 4px;
+            background: #f0f8f5;
+            color: #263b4c;
+            line-height: 1.75;
+            overflow-wrap: anywhere;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 12px;
@@ -149,16 +183,20 @@
             .result-actions {
                 flex-direction: column;
             }
+
+            .result-actions form {
+                flex: 1 1 auto;
+            }
         }
     </style>
 </head>
 <body>
+    {% include "_site_nav.html" %}
     <div class="page-top">
         <a class="page-back" href="{% if has_result %}{{ url_for('take_quiz', quiz_id=quiz_id) }}{% else %}{{ url_for('home') }}{% endif %}"
            {% if has_result %}onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }"{% endif %}>
             <span aria-hidden="true">&larr;</span> Back
         </a>
-        {% include "_theme_control.html" %}
     </div>
     <header>
         <h1>Performance Summary</h1>
@@ -196,22 +234,29 @@
                     </li>
                     {% endfor %}
                 </ul>
-                <p><strong>Explanation:</strong> {{ item.explanation }}</p>
+                <p class="explanation"><strong>Explanation:</strong> {{ item.explanation }}</p>
             </article>
             {% endfor %}
         </section>
 
-        <nav class="result-actions" aria-label="Quiz actions">
+        <div class="result-actions">
             <a href="{{ url_for('take_quiz', quiz_id=quiz_id) }}">Retake Quiz</a>
             <a href="{{ url_for('index') }}">Generate New Quiz</a>
-        </nav>
+            <form method="post" action="{{ url_for('download_result_pdf') }}">
+                <input type="hidden" name="quiz_id" value="{{ quiz_id }}">
+                {% for answer_name, answer_value in selected_answers.items() %}
+                <input type="hidden" name="{{ answer_name }}" value="{{ answer_value }}">
+                {% endfor %}
+                <button type="submit">Download Full Report PDF</button>
+            </form>
+        </div>
         {% else %}
         <section class="empty-state">
             <h2>No quiz result yet</h2>
             <p>Complete a quiz to see your score, answers, and explanations here.</p>
-            <nav class="result-actions" aria-label="Quiz actions">
+            <div class="result-actions">
                 <a href="{{ url_for('index') }}">Create a Quiz</a>
-            </nav>
+            </div>
         </section>
         {% endif %}
     </main>

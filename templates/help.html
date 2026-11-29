@@ -91,11 +91,11 @@
     </style>
 </head>
 <body>
+    {% include "_site_nav.html" %}
     <div class="page-top">
         <a class="page-back" href="{{ url_for('home') }}" onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }">
             <span aria-hidden="true">&larr;</span> Back
         </a>
-        {% include "_theme_control.html" %}
     </div>
     <header>
         <marquee>

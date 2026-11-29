@@ -199,10 +199,106 @@ def format_quiz(quiz):
         lines.append(f"Question {number}: {question['question']}")
         for key in ("a", "b", "c", "d"):
             lines.append(f"{key}) {question['options'][key]}")
-        lines.append(f"Answer: {question['answer']}")
-        lines.append(f"Explanation: {question['explanation']}")
         lines.append("")
     return "\n".join(lines)
+
+
+def evaluate_attempt(quiz, selected_answers):
+    results = []
+    score = 0
+    for index, question in enumerate(quiz["questions"]):
+        selected = selected_answers[f"question_{index}"]
+        correct = selected == question["answer"]
+        score += int(correct)
+        results.append({
+            **question,
+            "selected_answer": selected,
+            "is_correct": correct,
+        })
+
+    total = len(results)
+    if score == total:
+        recommendations = [
+            "Excellent work—you answered every question correctly.",
+            "Try another quiz to keep practicing.",
+        ]
+    else:
+        recommendations = ["Review the explanations for the questions you missed."]
+        recommendations.extend(
+            f"Question {index}: {item['question']}"
+            for index, item in enumerate(results, start=1)
+            if not item["is_correct"]
+        )
+    return results, score, recommendations
+
+
+def generate_performance_pdf(topic, results, score, recommendations):
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+
+    regular_font = next(
+        (
+            path for path in (
+                r"C:\Windows\Fonts\arial.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            )
+            if os.path.isfile(path)
+        ),
+        None,
+    )
+    bold_font = next(
+        (
+            path for path in (
+                r"C:\Windows\Fonts\arialbd.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            )
+            if os.path.isfile(path)
+        ),
+        None,
+    )
+    if regular_font and bold_font:
+        pdf.add_font("QuizSans", fname=regular_font)
+        pdf.add_font("QuizSans", style="B", fname=bold_font)
+        font_family = "QuizSans"
+    else:
+        font_family = "Helvetica"
+
+    def write_line(text, style="", size=11):
+        pdf.set_font(font_family, style=style, size=size)
+        if font_family == "Helvetica":
+            text = str(text).encode("latin-1", errors="replace").decode("latin-1")
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(0, 7, str(text))
+
+    write_line("Quiz Performance Report", style="B", size=16)
+    write_line(f"Topic: {topic}", style="B", size=12)
+    write_line(f"Score: {score} / {len(results)}")
+    pdf.ln(3)
+
+    write_line("Recommendations", style="B", size=13)
+    for recommendation in recommendations:
+        write_line(f"- {recommendation}")
+    pdf.ln(3)
+
+    write_line("Question Review", style="B", size=13)
+    for number, item in enumerate(results, start=1):
+        pdf.ln(2)
+        write_line(f"Question {number}: {item['question']}", style="B")
+        for option_key, option_text in item["options"].items():
+            markers = []
+            if option_key == item["answer"]:
+                markers.append("Correct answer")
+            if option_key == item["selected_answer"]:
+                markers.append("Your answer")
+            suffix = f" ({', '.join(markers)})" if markers else ""
+            write_line(f"{option_key.upper()}) {option_text}{suffix}")
+        status = "Correct" if item["is_correct"] else "Incorrect"
+        write_line(f"Your answer was {status}.")
+        write_line("Explanation:", style="B")
+        write_line(item["explanation"])
+
+    return bytes(pdf.output())
 
 
 def generate_quiz(prompt, num_questions):
@@ -373,31 +469,8 @@ def result():
             error_message="Please answer every question before submitting.",
         ), 400
 
-    results = []
-    score = 0
-    for index, question in enumerate(quiz["questions"]):
-        selected = selected_answers[f"question_{index}"]
-        correct = selected == question["answer"]
-        score += int(correct)
-        results.append({
-            **question,
-            "selected_answer": selected,
-            "is_correct": correct,
-        })
-
+    results, score, recommendations = evaluate_attempt(quiz, selected_answers)
     total = len(results)
-    if score == total:
-        recommendations = [
-            "Excellent work—you answered every question correctly.",
-            "Try another quiz to keep practicing.",
-        ]
-    else:
-        recommendations = ["Review the explanations for the questions you missed."]
-        recommendations.extend(
-            f"Question {index}: {item['question']}"
-            for index, item in enumerate(results, start=1)
-            if not item["is_correct"]
-        )
 
     return render_template(
         "result.html",
@@ -408,6 +481,42 @@ def result():
         recommendations=recommendations,
         results=results,
         quiz_id=quiz_id,
+        selected_answers=selected_answers,
+    )
+
+
+@app.route("/result/download", methods=["POST"])
+def download_result_pdf():
+    quiz_id = request.form.get("quiz_id", "")
+    quiz = load_quiz(quiz_id)
+    if quiz is None:
+        abort(404)
+
+    questions = quiz_questions_for_attempt(quiz)
+    selected_answers = {
+        f"question_{index}": request.form.get(f"question_{index}", "")
+        for index in range(len(questions))
+    }
+    if any(
+        selected_answers[f"question_{index}"] not in question["options"]
+        for index, question in enumerate(questions)
+    ):
+        return render_template(
+            "take_quiz.html",
+            quiz=quiz,
+            quiz_id=quiz_id,
+            questions=questions,
+            selected_answers=selected_answers,
+            error_message="Please answer every question before downloading your report.",
+        ), 400
+
+    results, score, recommendations = evaluate_attempt(quiz, selected_answers)
+    pdf_bytes = generate_performance_pdf(quiz["title"], results, score, recommendations)
+    return send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="quiz-performance.pdf",
     )
 
 @app.route("/help", methods=["GET"])

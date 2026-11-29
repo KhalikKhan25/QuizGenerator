@@ -1,0 +1,14 @@
+<header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="Quiz Generator home">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span>Quiz Generator</span>
+    </a>
+    <div class="header-actions">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="{{ url_for('index') }}">Generate Quiz</a>
+            <a href="{{ url_for('result') }}">Results</a>
+            <a href="{{ url_for('help_page') }}">Help</a>
+        </nav>
+        {% include "_theme_control.html" %}
+    </div>
+</header>

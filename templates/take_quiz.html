@@ -10,11 +10,11 @@
     <script src="/static/theme.js" defer></script>
 </head>
 <body>
+    {% include "_site_nav.html" %}
     <div class="page-top">
         <a class="page-back" href="{{ url_for('index') }}" onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }">
             <span aria-hidden="true">&larr;</span> Back
         </a>
-        {% include "_theme_control.html" %}
     </div>
     <main class="container">
         <h1>{{ quiz.title }}</h1>

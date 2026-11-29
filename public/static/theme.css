@@ -175,6 +175,12 @@ html[data-theme="dark"] .review-options .incorrect-option {
     color: #ffc0c6;
 }
 
+html[data-theme="dark"] .explanation {
+    border-left-color: #8ed3c1;
+    background: #203a37;
+    color: #e7eef4;
+}
+
 html[data-theme="dark"] .quiz-score {
     background: #1c4339;
     color: #a6e3c9;
@@ -202,6 +208,10 @@ html[data-theme="dark"] .preview-note,
 html[data-theme="dark"] .feature-card p,
 html[data-theme="dark"] .site-footer {
     color: #b6c6d1;
+}
+
+html[data-theme="dark"] .site-nav a:hover {
+    color: #8ed3c1;
 }
 
 html[data-theme="dark"] .hero,

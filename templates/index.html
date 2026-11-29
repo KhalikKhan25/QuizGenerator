@@ -13,11 +13,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
 </head>
 <body>
+    {% include "_site_nav.html" %}
     <div class="page-top">
         <a class="page-back" href="{{ url_for('home') }}" onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0) { history.back(); return false; }">
             <span aria-hidden="true">&larr;</span> Back
         </a>
-        {% include "_theme_control.html" %}
     </div>
     <div class="container">
         <h1>Generate MCQ Quiz</h1>
